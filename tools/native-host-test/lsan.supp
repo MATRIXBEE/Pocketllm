@@ -1,0 +1,6 @@
+leak:libjvm.so
+leak:libjli.so
+leak:libjava.so
+leak:libzip.so
+leak:libnio.so
+leak:libnet.so

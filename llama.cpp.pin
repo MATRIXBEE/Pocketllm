@@ -1,0 +1,14 @@
+# Pinned llama.cpp revision used by PocketLLM.
+# scripts/fetch-llama.sh reads this file, clones exactly this tag and refuses
+# to continue unless HEAD equals LLAMA_CPP_COMMIT. Change both lines together.
+#
+# b6700 was released 2025-10-06. Its public C API (include/llama.h) was checked
+# for every function the JNI bridge calls: llama_model_load_from_file,
+# llama_init_from_model, llama_batch_get_one, llama_decode, llama_get_memory,
+# llama_memory_clear, llama_memory_seq_rm, llama_memory_seq_pos_max,
+# llama_set_abort_callback, llama_chat_apply_template, llama_model_chat_template,
+# llama_tokenize, llama_token_to_piece, llama_vocab_is_eog, the sampler chain
+# and llama_perf_context.
+LLAMA_CPP_REPO=https://github.com/ggml-org/llama.cpp.git
+LLAMA_CPP_TAG=b6700
+LLAMA_CPP_COMMIT=3df2244df40c67dfd6ad548b40ccc507a066af2b

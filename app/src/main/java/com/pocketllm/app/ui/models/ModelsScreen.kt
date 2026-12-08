@@ -103,7 +103,7 @@ fun ModelsScreen() {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    var tab by rememberSaveable { mutableIntStateOf(if (installed.isEmpty()) 1 else 0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.import(uri)

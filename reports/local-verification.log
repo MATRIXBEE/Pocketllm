@@ -1,0 +1,37 @@
+# PocketLLM local verification log
+# 2026-12-08T20:57:17Z  host: Linux 6.18.44-fc-v1362 x86_64
+# Kotlin 2.0.21 (kotlin-compiler-embeddable), JUnit 4.13.2, openjdk version "21.0.13.1" 2026-11-17, g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+## 1. JVM unit tests (pure Kotlin logic, real sources)
+JUnit version 4.13.2
+.....................................
+Time: 0.097
+
+OK (37 tests)
+
+
+## 2. Native + engine host tests (real pocketllm_jni.cpp, LlamaBridge.kt, InferenceEngine.kt; fake llama backend; ASan+UBSan)
+utf8_stream: all tests passed
+JUnit version 4.13.2
+.[PocketLLM-native] llama backend initialised
+....[PocketLLM-native] model loaded in 0 ms (n_ctx=2048, n_batch=256, threads=4)
+.[PocketLLM-native] model loaded in 0 ms (n_ctx=2048, n_batch=256, threads=4)
+.[PocketLLM-native] model loaded in 0 ms (n_ctx=2048, n_batch=256, threads=4)
+.[PocketLLM-native] model loaded in 0 ms (n_ctx=2048, n_batch=256, threads=4)
+.[PocketLLM-native] model loaded in 0 ms (n_ctx=2048, n_batch=256, threads=4)
+.[PocketLLM-native] model loaded in 0 ms (n_ctx=2048, n_batch=256, threads=4)
+.[PocketLLM-native] model loaded in 0 ms (n_ctx=2048, n_batch=256, threads=4)
+.[PocketLLM-native] model loaded in 0 ms (n_ctx=2048, n_batch=256, threads=4)
+.E/InferenceEngine: Load failed Model file is missing: /no/such/file.gguf
+.[PocketLLM-native] model loaded in 0 ms (n_ctx=1024, n_batch=256, threads=4)
+
+Time: 0.507
+
+OK (14 tests)
+
+
+## 3. clang++ -Werror compile of the JNI bridge against b6700 declarations
+OK: no warnings
+
+## 4. Kotlin parse check of all 58 Kotlin files (syntax only; Android classes unavailable)
+syntax errors: 0

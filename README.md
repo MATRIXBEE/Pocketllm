@@ -1,87 +1,95 @@
 # PocketLLM
 
-PocketLLM is a private, offline-first Android AI assistant for running open-weight GGUF language models locally through llama.cpp.
+A private, offline-first Android AI assistant. PocketLLM runs open-weight GGUF language
+models **on the phone's CPU** through [llama.cpp](https://github.com/ggml-org/llama.cpp).
+There are no cloud APIs, no accounts, no analytics and no simulated answers: every reply is
+generated locally by the model you load.
 
-Status: Milestone 1 scaffold. The app builds the Android project, native C++ stub and five-screen UI. Real llama.cpp inference is intentionally not implemented until Milestone 2.
+> **Build status (read this first).** This source tree was written and partially verified in a
+> sandbox that could not reach Google Maven, Maven Central, the Android SDK or GitHub's git
+> endpoint, so **no APK was built here**. The GitHub Actions workflow in this repository builds
+> the debug APK (and a release APK). See [TESTING.md](TESTING.md) for exactly what was and was
+> not verified.
 
-## Milestone 1 contents
+## Features
 
-- Kotlin + Jetpack Compose app.
-- Package name: `com.pocketllm.app`.
-- Material 3 premium dark theme.
-- Five destinations: Chat, Models, History, Benchmarks, Settings.
-- CMake + NDK native library stub: `libpocketllm.so`.
-- JNI bridge prepared for llama.cpp.
-- No fake AI responses.
-- GitHub Actions workflow that builds and uploads a debug APK artifact.
-
-## Toolchain
-
-| Component | Version |
+| Area | What is implemented |
 |---|---|
-| Android Gradle Plugin | 8.7.3 |
-| Gradle | 8.10.2 |
-| Kotlin | 2.0.21 |
-| KSP | 2.0.21-1.0.28 |
-| JDK | 17 |
-| compileSdk / targetSdk | 35 |
-| Build Tools | 35.0.0 |
-| NDK | 26.3.11579264 |
-| CMake | 3.22.1 |
-| Compose BOM | 2024.12.01 |
+| Inference | llama.cpp **b6700** (pinned commit `3df2244d`), JNI bridge, streaming tokens, stop at any time (also during prompt processing), EOS/stop handling, KV-cache reuse between turns, real timing statistics |
+| Chat templates | The template embedded in each GGUF, applied by llama.cpp (Qwen3 → ChatML, Gemma 3 → Gemma). Qwen3 "thinking" toggle reproduces the official `enable_thinking=false` behaviour; reasoning is shown in a collapsible block and stripped from history |
+| Chat | Multiple conversations, streaming, stop, regenerate, edit-and-resend, copy, Markdown (headings, lists, tables, quotes, links), syntax-highlighted code with copy button, empty/error states |
+| History | Room database, search across titles and messages, rename, delete, export one chat as Markdown or all chats as JSON (Storage Access Framework) |
+| Models | Verified catalog (Qwen3 1.7B Q4_K_M recommended, Qwen3 1.7B Q8_0, Gemma 3 1B, Qwen3 4B with memory warning). Resumable background downloads (WorkManager) with %, speed, remaining size, pause/resume/cancel, storage check, SHA-256 verification against Hugging Face's published hash, GGUF header check. Import any `.gguf` via SAF with header + llama.cpp validation and duplicate detection. Load, unload, switch, rename, delete (with confirmation), details, per-model overrides |
+| Memory safety | One model resident at a time; switching = stop → free context → free model → load. RAM estimate (weights + KV cache from GGUF metadata) checked before loading; auto-unload on critical memory pressure; out-of-memory errors are reported, not crashes |
+| Benchmarks | Real runs on the loaded model: load time, prompt tok/s, generation tok/s, RSS before/peak/after, free RAM, thermal state. Nothing is estimated |
+| Settings | Default model, load-on-launch, temperature, top-p, repeat penalty, max output tokens, context length (with memory warnings), CPU threads, thinking mode, system prompt, overheating stop, theme (charcoal / pure black), storage manager, privacy page, about |
+| Thermal | Generation stops (and refuses to start) when Android reports severe thermal throttling (optional) |
+
+Defaults follow the brief: context 2048, max output 1024, 4 threads, temperature 0.7, GPU off.
+
+## Target device
+
+Designed for the **Motorola moto g96 5G** (Snapdragon 7s Gen 2, 8 GB RAM). The native library
+is built for `arm64-v8a` with `armv8.2-a+dotprod+fp16`, which matches the Cortex-A78/A55 cores
+of that chip. Devices whose CPU lacks the dot-product extension (Cortex-A53/A73 era, roughly
+pre-2019) are not supported by this build.
 
 ## Repository layout
 
-PocketLLM/
-├── .github/workflows/android-ci.yml
-├── .gitignore
-├── LICENSE
-├── README.md
-├── build.gradle.kts
-├── settings.gradle.kts
-├── gradle.properties
-├── gradle/libs.versions.toml
-├── gradle/wrapper/gradle-wrapper.properties
-└── app/
-    ├── build.gradle.kts
-    ├── proguard-rules.pro
-    └── src/
-        ├── main/
-        │   ├── AndroidManifest.xml
-        │   ├── cpp/CMakeLists.txt
-        │   ├── cpp/llama_bridge.cpp
-        │   ├── java/com/pocketllm/app/
-        │   └── res/
-        └── test/java/com/pocketllm/app/ExampleUnitTest.kt
+```
+.github/workflows/android-ci.yml   tests, lint, debug + release APK, SHA-256 checksums
+.github/workflows/release.yml      signed release on tags (secrets only)
+llama.cpp.pin                      pinned llama.cpp tag + commit
+scripts/fetch-llama.sh             clones the pin and verifies the commit SHA
+app/src/main/cpp/                  CMake, JNI bridge, UTF-8 stream decoder
+app/src/main/java/com/pocketllm/app/
+  inference/   LlamaBridge (JNI), InferenceEngine (single native thread), chat formatting
+  chat/        ChatController (generation lifecycle, persistence)
+  models/      catalog, GGUF parser, memory estimator, repository, loader, importer
+  downloads/   WorkManager worker, download manager
+  data/        Room database, DataStore settings, exporter
+  benchmarks/  benchmark runner
+  system/      memory, storage and thermal readings
+  ui/          Compose screens (Chat, Models, History, Benchmarks, Settings, Storage, Privacy)
+app/src/test/          JVM unit tests
+app/src/androidTest/   on-device tests (real inference, Room, navigation)
+tools/native-host-test/  PC-side JNI tests with a fake backend (ASan/UBSan)
+```
 
-## Build with GitHub Actions
+## Building
 
-1. Upload this project to a new GitHub repository.
-2. Push to `main`.
-3. Open the Actions tab.
-4. Run or wait for `Android CI`.
-5. Download the `PocketLLM-debug-apk` artifact.
-6. Unzip the artifact on your Android phone and install the APK.
+Requirements: JDK 17, Android SDK platform 35, build-tools 35.0.0, NDK 27.2.12479018,
+CMake 3.22.1, git.
 
-## Build locally
+```bash
+scripts/fetch-llama.sh          # once; clones llama.cpp b6700 and verifies the commit
+./gradlew :app:assembleDebug    # app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:testDebugUnitTest :app:lintDebug
+```
 
-gradle wrapper --gradle-version 8.10.2 --distribution-type bin
-chmod +x gradlew
-./gradlew :app:testDebugUnitTest
-./gradlew :app:assembleDebug
+The debug build compiles llama.cpp with `-O3` even in debug, because unoptimised inference is
+unusably slow. The debug app id is `com.pocketllm.app.debug`, so it can sit next to a release
+install.
 
-The debug APK will be at:
+### Release signing
 
-app/build/outputs/apk/debug/app-debug.apk
+Release signing is read only from environment variables or `~/.gradle/gradle.properties`:
+`POCKETLLM_KEYSTORE_FILE`, `POCKETLLM_KEYSTORE_PASSWORD`, `POCKETLLM_KEY_ALIAS`,
+`POCKETLLM_KEY_PASSWORD`. Without them `assembleRelease` produces an unsigned APK. In CI, store
+the keystore base64-encoded in the `POCKETLLM_KEYSTORE_BASE64` secret. No keys are in this repo.
+
+## GPU acceleration
+
+Off. The build compiles only the CPU backend. The Snapdragon 7s Gen 2 has an Adreno 710 GPU,
+and llama.cpp's Vulkan and OpenCL backends both have open issues with some Adreno drivers
+(crashes or wrong output). It should be enabled only after testing on the actual phone.
 
 ## Privacy
 
-Milestone 1 does not perform inference, analytics or model downloads. The `INTERNET` permission is included for future explicit model downloads only.
+Internet is used only when you tap Download (Hugging Face). Chats, models and settings stay in
+app-private storage and are excluded from cloud backup. See the in-app Privacy page.
 
-## Milestone 2 boundary
+## Licenses
 
-Milestone 2 will add llama.cpp as a pinned dependency and implement real local GGUF loading and inference. Milestone 1 contains no simulated AI responses.
-
-## Build verification
-
-No local build result is included in this ZIP unless generated separately. A successful GitHub Actions run is the source of truth for build/test status.
+PocketLLM: MIT (see LICENSE). llama.cpp: MIT. Models keep their own licenses (Qwen3: Apache 2.0;
+Gemma 3: Gemma Terms of Use), shown on each catalog card.

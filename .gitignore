@@ -11,3 +11,5 @@ captures/
 *.aab
 *.keystore
 *.jks
+# Pinned llama.cpp checkout (fetched by scripts/fetch-llama.sh)
+app/src/main/cpp/third_party/llama.cpp/

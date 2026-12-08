@@ -7,7 +7,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pocketllm.app.data.settings.AppSettings
 import com.pocketllm.app.nav.PocketLLMNav
 import com.pocketllm.app.ui.theme.PocketLLMTheme
 
@@ -16,13 +19,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        val container = (application as PocketLLMApp).container
 
         setContent {
-            PocketLLMTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
+            val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+            PocketLLMTheme(themeMode = settings.themeMode) {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     PocketLLMNav()
                 }
             }

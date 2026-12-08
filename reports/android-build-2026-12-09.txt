@@ -8,7 +8,7 @@ All 104 entries in the original MANIFEST-SHA256.txt matched before edits.
 Initial gradlew and native-host-test/run.sh changes were executable-bit differences only.
 Configured repository-local core.filemode=false for Windows extraction compatibility.
 No original Kotlin/C++ application source needed compilation fixes.
-Reviewed both Android CI and release workflows; no workflow changes were needed.
+Reviewed both workflows. The first remote CI run failed in SDK setup because setup-android defaulted to the retired tools package. Both workflows now explicitly request platform-tools.
 
 ENVIRONMENT
 Existing: Temurin JDK 17.0.15, Git, GitHub CLI, SDK Platform 35, build-tools 35.0.0.
@@ -85,6 +85,7 @@ gradle/wrapper/gradle-wrapper.properties: distribution checksum.
 scripts/build-android.ps1: repeatable Windows prerequisite/pin checks and build.
 reports/android-build-2026-12-09.txt and .log: this report and executed build log.
 MANIFEST-SHA256.txt: refreshed for the resulting source files.
+.github/workflows/android-ci.yml and release.yml: avoid retired SDK tools package.
 Git remote and filemode settings are repository configuration, not source files.
 
 LIMITATIONS / REMAINING WORK

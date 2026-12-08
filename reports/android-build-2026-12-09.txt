@@ -1,0 +1,97 @@
+PocketLLM local Android build — 2026-12-09 (Asia/Calcutta)
+
+SOURCE AUDIT
+Project root: PocketLLM/ inside the extracted workspace.
+Existing main HEAD before this work: 35b32b2.
+Seven existing commits preserved; git fsck --full succeeded.
+All 104 entries in the original MANIFEST-SHA256.txt matched before edits.
+Initial gradlew and native-host-test/run.sh changes were executable-bit differences only.
+Configured repository-local core.filemode=false for Windows extraction compatibility.
+No original Kotlin/C++ application source needed compilation fixes.
+Reviewed both Android CI and release workflows; no workflow changes were needed.
+
+ENVIRONMENT
+Existing: Temurin JDK 17.0.15, Git, GitHub CLI, SDK Platform 35, build-tools 35.0.0.
+Downloaded: Gradle 8.10.2 and project Maven dependencies.
+Installed: Android NDK 27.2.12479018 (r27c), CMake 3.22.1.
+Downloaded Google's command-line tools into ignored .local-build/android-tools.
+The latest sdkmanager replacement split pinned package names; installed NDK/CMake
+from official Google archives instead, verifying published SHA-1 checksums.
+Platform-tools were updated by Google's command-line tool to 37.0.3.
+User JAVA_HOME corrected to C:\Program Files\Eclipse Adoptium\jdk-17.0.15.6-hotspot.
+SDK: C:\Users\onepi\AppData\Local\Android\Sdk
+local.properties and .local-build/ are ignored by Git.
+The first Gradle attempt was stopped to avoid concurrent NDK installers.
+An incomplete .installer-only SDK directory was preserved as
+ndk/27.2.12479018-gradle-partial; it is not used by the build.
+
+WRAPPER
+Aligned JAR and both launcher scripts with official Gradle v8.10.2.
+Official wrapper SHA-256:
+2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046
+Added official distribution SHA-256 to gradle-wrapper.properties:
+31c55713e40233a8303827ceb42ca48a47267a0ad4bab9177123121e71524c262db
+
+EXECUTED BUILD
+.\gradlew.bat help :app:compileDebugKotlin :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace --console=plain
+BUILD SUCCESSFUL in 9m 21s; 58 actionable tasks: 57 executed, 1 from cache.
+Full successful build log: reports/android-build-2026-12-09.log
+Kotlin and Java compilation: passed.
+JVM tests: 44 executed, 0 failed, 0 errors, 0 skipped (7 suites).
+CatalogTest 5; ChatFormatTest 12; DeviceParsingTest 2; ExampleUnitTest 5;
+GgufHeaderTest 8; MarkdownTest 7; UtilTest 5.
+Lint: 0 errors, 60 warnings. Most are dependency-update notices;
+remaining warnings concern ChromeOS ABI support, obsolete SDK checks/resources,
+an unused resource, and monochrome launcher icons. No warnings were suppressed.
+Detailed generated reports: app/build/reports/tests/testDebugUnitTest/
+and app/build/reports/lint-results-debug.html (build outputs, not committed).
+
+NATIVE INFERENCE
+llama.cpp b6700 pinned revision verified:
+3df2244df40c67dfd6ad548b40ccc507a066af2b
+Actual Android ARM64 JNI + llama.cpp + ggml CPU compilation and link succeeded.
+CPU flags include -march=armv8.2-a+dotprod+fp16; GPU backends remain disabled.
+Packaged libpocketllm.so: 3,186,800 bytes, ELF AArch64.
+Verified JNI exports and real llama_model_load_from_file symbol.
+ELF LOAD segments align to 0x4000 (16 KB).
+Upstream's optional ARM-feature probe invoked host-target clang without the
+Android target and warned; actual compile commands correctly target
+--target=aarch64-none-linux-android26, and native compilation succeeded.
+A nonfatal SDK XML v4/v3 metadata warning was also emitted.
+
+APK
+app/build/outputs/apk/debug/app-debug.apk
+Application ID: com.pocketllm.app.debug; version 1.0.0-debug; ARM64 only.
+Size: 22,790,973 bytes.
+SHA-256: a2d652e4bcc621d607ab11962d5430169c93f2a1631e4cf5548a00bb7004333c
+apksigner verify --verbose: passed (APK Signature Scheme v2, one signer).
+zipalign -c -P 16 -v 4: passed.
+Native libraries packaged: libpocketllm.so, libc++_shared.so,
+libandroidx.graphics.path.so, libdatastore_shared_counter.so.
+
+GITHUB
+Authenticated GitHub CLI account MATRIXBEE has push permission.
+Destination https://github.com/MATRIXBEE/Pocketllm.git was private, empty,
+and defaulted to main before setup. Added origin; no existing remote replaced.
+Push outcome is verified separately in the final chat response.
+No force push, reinitialization, rebase, or history replacement performed.
+
+CHANGES
+.gitignore: ignore local build tools/caches.
+README.md: actual build status and Windows build instructions.
+gradlew, gradlew.bat, gradle/wrapper/gradle-wrapper.jar:
+matching official Gradle 8.10.2 wrapper files.
+gradle/wrapper/gradle-wrapper.properties: distribution checksum.
+scripts/build-android.ps1: repeatable Windows prerequisite/pin checks and build.
+reports/android-build-2026-12-09.txt and .log: this report and executed build log.
+MANIFEST-SHA256.txt: refreshed for the resulting source files.
+Git remote and filemode settings are repository configuration, not source files.
+
+LIMITATIONS / REMAINING WORK
+No device connected according to adb devices -l; APK not installed on a phone.
+Instrumented tests, physical-device testing and real GGUF inference not executed.
+Linux-only sanitizer/JNI host suite not executed on this Windows host.
+No release APK or release signing performed; requested artifact is debug.
+No GGUF model is bundled. Import or download a model on a supported ARM64 device,
+then test loading, streaming, stop/unload, and airplane-mode inference.
+Historical TESTING.md/PocketLLM-TESTING.md remain preserved as earlier records.

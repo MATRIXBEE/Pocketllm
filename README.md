@@ -5,11 +5,12 @@ models **on the phone's CPU** through [llama.cpp](https://github.com/ggml-org/ll
 There are no cloud APIs, no accounts, no analytics and no simulated answers: every reply is
 generated locally by the model you load.
 
-> **Build status (read this first).** This source tree was written and partially verified in a
-> sandbox that could not reach Google Maven, Maven Central, the Android SDK or GitHub's git
-> endpoint, so **no APK was built here**. The GitHub Actions workflow in this repository builds
-> the debug APK (and a release APK). See [TESTING.md](TESTING.md) for exactly what was and was
-> not verified.
+> **Build status (2026-12-09).** The existing project was built locally on Windows with JDK 17,
+> SDK 35, NDK r27c and the pinned llama.cpp revision. Debug APK assembly, Kotlin compilation,
+> all 44 JVM unit tests and lint completed successfully (lint: zero errors, 60 warnings).
+> APK signing and 16 KB alignment checks passed. No device or real-model inference test was
+> performed. See [the local build report](reports/android-build-2026-12-09.txt) for evidence;
+> [TESTING.md](TESTING.md) records the earlier source-authoring verification.
 
 ## Features
 
@@ -66,6 +67,19 @@ scripts/fetch-llama.sh          # once; clones llama.cpp b6700 and verifies the 
 ./gradlew :app:assembleDebug    # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:testDebugUnitTest :app:lintDebug
 ```
+
+On Windows, with the SDK components above installed, use PowerShell:
+
+```powershell
+.\scripts\build-android.ps1
+# For non-default installations:
+.\scripts\build-android.ps1 -JdkRoot 'C:\path\to\jdk-17' -SdkRoot 'C:\path\to\Android\Sdk'
+```
+
+The script locates Java from `PATH`, sets `JAVA_HOME` for the build, verifies the pinned
+llama.cpp checkout (fetching it if absent), and runs configuration, Kotlin compilation,
+unit tests, lint and debug APK assembly. It prints the APK's size and SHA-256 checksum.
+Local SDK configuration and Gradle downloads are ignored by Git.
 
 The debug build compiles llama.cpp with `-O3` even in debug, because unoptimised inference is
 unusably slow. The debug app id is `com.pocketllm.app.debug`, so it can sit next to a release
